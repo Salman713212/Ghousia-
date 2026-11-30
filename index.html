@@ -98,8 +98,13 @@ summary{font-weight:700}
 .pub{width:100%;margin-top:12px;border:0;background:var(--gold);color:#2a2000;border-radius:12px;padding:14px;font:800 16px inherit}
 .note{font-size:13px;color:var(--mute)}
 </style>
+<script>
+window.onerror=function(m,u,l){var f=document.getElementById("fb");if(f){f.style.display="block";f.innerHTML='Website mein masla aaya. Order ke liye WhatsApp karein: <a href="https://wa.me/923051289250">0305 1289250</a><br><small>('+String(m).slice(0,140)+' · line '+l+')</small>'}};
+setTimeout(function(){var f=document.getElementById("fb");if(f&&!document.querySelector(".p")&&!/[?&](list|post|catalog)/.test(location.search)){f.style.display="block";f.innerHTML='Website abhi load nahi hui. Dobara koshish karein, ya order ke liye WhatsApp karein: <a href="https://wa.me/923051289250">0305 1289250</a>'}},7000);
+</script>
 </head>
 <body>
+<div id="fb" style="display:none;margin:12px;padding:12px;border-radius:12px;background:#fde8e6;color:#8a1c12;font:600 14px system-ui,sans-serif"></div>
 <button id="admb" data-a="admin" hidden>⚙ Admin</button>
 <header class="hero"><div class="wrap">
 <div class="top" id="langs"><button data-a="lang" data-v="0">Roman</button><button data-a="lang" data-v="1">اردو</button><button data-a="lang" data-v="2">English</button></div>
@@ -189,7 +194,7 @@ document.querySelectorAll("[data-tp]").forEach(function(e){e.placeholder=T(e.dat
 document.querySelectorAll("#langs button").forEach(function(b){b.className=b.dataset.v==L?"on":""});
 }
 function render(){
-if(LM&&typeof drawList==="function"){drawList();return}if(PM&&typeof drawPost==="function"){drawPost();return}
+if(LM&&typeof drawList==="function"){drawList();return}if(PM&&typeof drawPost==="function"){drawPost();return}if(CM&&typeof drawCat==="function"){drawCat();return}
 var h="";
 if(S.banner&&S.banner.on&&S.banner.text)h+='<div class="offer hot"><em>🔥</em><span>'+esc(S.banner.text)+'</span></div>';
 offs().slice().reverse().forEach(function(o){h+='<div class="offer"><em>🎁</em><span>'+esc(T("offer",{m:o.m.toLocaleString("en-PK"),t:o.t}))+'</span></div>'});
@@ -294,7 +299,7 @@ else if(a=="pimg")pimg(+d.i,b.files[0]);
 else if(a=="of"){var o=S.offers[+d.i];o[d.f]=d.f=="m"?(+v||0):v;mark()}
 else if(a=="sf"){if(d.f=="bon")S.banner.on=v;else if(d.f=="btext")S.banner.text=v;else if(d.f=="min")S.min=+v||0;else S.wa=String(v).replace(/\D/g,"");mark()}
 });
-var LM=/[?&]list/.test(location.search),PM=/[?&]post/.test(location.search);
+var LM=/[?&]list/.test(location.search),PM=/[?&]post/.test(location.search),CM=/[?&]catalog/.test(location.search);
 $("q").oninput=render;
 var inf=ld();if(inf){$("nm").value=inf.nm||"";$("ph").value=inf.ph||""}
 document.querySelectorAll("[data-a=info]").forEach(function(i){i.oninput=function(){if($("sheet").classList.contains("open"))draw()}});
@@ -396,7 +401,46 @@ try{if(navigator.canShare&&navigator.canShare({files:[PF]}))await navigator.shar
 function pDl(){var a=document.createElement("a");a.href=URL.createObjectURL(PF);a.download=PF.name;document.body.appendChild(a);a.click();a.remove()}
 
 
-if(LM||PM)render();
+var CPF=null;
+function cpCard(p){
+var im=p.img?'<img src="'+p.img+'" style="max-width:100%;max-height:100%;object-fit:contain">':'<b style="font-size:44px;color:#1b7a4c">'+esc(p.n.charAt(0))+'</b>';
+return '<div style="display:flex;gap:10px;border:1px solid #d8e4dc;border-radius:12px;padding:10px;height:150px;overflow:hidden;background:#fff"><div style="width:128px;height:128px;flex:none;border-radius:10px;background:#f1f5f2;display:flex;align-items:center;justify-content:center;overflow:hidden">'+im+'</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px;line-height:1.2">'+esc(p.n)+'</div><div style="font-size:11px;color:#5b6c62;margin:2px 0 7px">'+esc(p.u)+'</div><span style="background:#f4c430;color:#1a1400;padding:3px 9px;border-radius:6px;font-weight:800;font-size:13px">Box '+rs(p.b)+'</span><div style="font-size:12px;margin-top:8px">Cotton ('+p.q+' box): <b>'+rs(p.k)+'</b> per box</div>'+(p.r?'<div style="font-size:11px;color:#5b6c62;margin-top:2px">Retail: '+esc(p.r)+'</div>':"")+(p.stock?"":'<div style="color:#c0392b;font-weight:800;font-size:12px;margin-top:4px">Stock khatam</div>')+'</div></div>'}
+function cpPage(items,pg,tot){
+var dt=new Date(),ds=("0"+dt.getDate()).slice(-2)+"/"+("0"+(dt.getMonth()+1)).slice(-2)+"/"+dt.getFullYear(),first=pg==1,last=pg==tot;
+var of=offs().slice().reverse().map(function(o){return '<div>• Rs '+o.m.toLocaleString("en-PK")+' ki khareedari par <b>'+esc(o.t)+'</b> free</div>'}).join("");
+return '<div style="width:794px;height:1123px;position:relative;overflow:hidden;background:#fff;color:#12241a;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif"><div style="background:#0f5132;color:#fff;padding:'+(first?'22px 28px':'12px 28px')+'"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:'+(first?28:20)+'px;font-weight:800">Ghousia Traders</div><div style="font-size:12px">Catalog · '+ds+'</div></div>'+(first?'<div style="font-size:13px;opacity:.9">General &amp; Herbal Wholesale · Karachi</div><div style="font-size:13px;margin-top:4px">WhatsApp: 0305 1289250 · Order: salman713212.github.io/Ghousia-</div>':'')+'</div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 28px">'+items.map(cpCard).join("")+'</div>'+
+(last&&of?'<div style="position:absolute;left:28px;right:28px;bottom:48px;background:#e9f4ed;border-radius:10px;padding:8px 14px;font-size:13px"><b>Free offers</b>'+of+'</div>':"")+
+'<div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:#5b6c62">Ghousia Traders · 0305 1289250 · Rates badal sakte hain · Page '+pg+'/'+tot+'</div></div>'}
+function cpPages(){
+var vis=S.products.filter(function(p){return p.on}),pgs=[];
+for(var i=0;i<vis.length;i+=10)pgs.push(vis.slice(i,i+10));
+if(!pgs.length)pgs.push([]);return pgs.map(function(x,i){return cpPage(x,i+1,pgs.length)})}
+function drawCat(){
+document.documentElement.dir="ltr";document.body.className="";document.body.style.padding="0";
+var pg=cpPages(),z=Math.min(1,(window.innerWidth-20)/794);
+document.body.innerHTML='<style>@media print{.np{display:none!important}}.lb{border:0;border-radius:10px;padding:11px 14px;font:700 14px inherit;font-family:inherit;background:#1b7a4c;color:#fff}.pgx{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.2);width:794px;zoom:'+z+'}</style><div style="max-width:830px;margin:0 auto;padding:10px;background:#e9eeea"><div class="np" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px"><button class="lb" onclick="cpMake()">📄 Photo wali PDF banayein</button><button class="lb" style="background:#555" onclick="window.print()">🖨 Print</button></div><div class="np" id="cpst" style="margin-bottom:10px;font-size:13px">'+pg.length+' page ki catalog tayyar hai. PDF banane mein 10-30 second lag sakte hain.</div>'+pg.map(function(h){return '<div class="pgx">'+h+'</div>'}).join("")+'</div>'}
+async function cpMake(){
+var st=document.getElementById("cpst");st.textContent="PDF ban rahi hai… phone ko na chhedein, 10-30 second lagenge.";
+try{
+if(!window.html2canvas)await lib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+if(!window.jspdf)await lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+try{await document.fonts.ready}catch(e){}
+var pdf=new window.jspdf.jsPDF("p","mm","a4"),pg=cpPages();
+for(var i=0;i<pg.length;i++){
+st.textContent="PDF ban rahi hai… page "+(i+1)+"/"+pg.length;
+var el=document.createElement("div");el.style.cssText="position:fixed;left:-10000px;top:0;width:794px";el.innerHTML=pg[i];document.body.appendChild(el);
+var cv=await html2canvas(el,{scale:1.6,backgroundColor:"#ffffff"});el.remove();
+if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.88),"JPEG",0,0,210,297)}
+var d=new Date();
+CPF=new File([pdf.output("blob")],"Ghousia-Catalog-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".pdf",{type:"application/pdf"});
+st.innerHTML='<b>PDF tayyar hai ✅</b> <button class="lb" onclick="cpShare()">📤 Share (WhatsApp)</button> <button class="lb" style="background:#555" onclick="cpDl()">⬇ Download</button>'}
+catch(e){st.textContent="Masla: "+(e&&e.message||e)}}
+async function cpShare(){
+try{if(navigator.canShare&&navigator.canShare({files:[CPF]}))await navigator.share({files:[CPF],title:"Ghousia Traders Catalog"});else cpDl()}catch(e){if(!e||e.name!=="AbortError")cpDl()}}
+function cpDl(){var a=document.createElement("a");a.href=URL.createObjectURL(CPF);a.download=CPF.name;document.body.appendChild(a);a.click();a.remove()}
+
+if(LM||PM||CM)render();
 </script>
 </body>
 </html>
